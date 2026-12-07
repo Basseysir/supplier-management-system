@@ -1,0 +1,484 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | SupplierHub</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .notification-content {
+            padding: 30px;
+        }
+
+        .notification-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .notification-heading h1 {
+            font-size: 26px;
+            color: #172033;
+        }
+
+        .notification-heading p {
+            color: #7b8497;
+            margin-top: 6px;
+        }
+
+        .unread-badge {
+            background: #e8edff;
+            color: #4f46e5;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .notification-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mark-all-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .mark-all-btn:hover {
+            background: #3730a3;
+        }
+
+        .delete-all-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .delete-all-btn:hover {
+            background: #fecaca;
+        }
+
+        .notification-panel {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px 10px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background: #f7f8ff;
+            border-radius: 10px;
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: #e9edff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .notification-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-details h3 {
+            font-size: 15px;
+            color: #202b40;
+            margin-bottom: 6px;
+        }
+
+        .notification-details p {
+            font-size: 14px;
+            color: #727d90;
+            line-height: 1.6;
+        }
+
+        .notification-date {
+            display: block;
+            margin-top: 9px;
+            font-size: 12px;
+            color: #9aa2b1;
+        }
+
+        .notification-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .read-btn {
+            background: #eef0ff;
+            color: #4f46e5;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .read-btn:hover {
+            background: #dfe3ff;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .read-label {
+            color: #16a34a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .empty-notifications {
+            text-align: center;
+            padding: 65px 20px;
+            color: #8b95a7;
+        }
+
+        .empty-notifications .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-notifications h3 {
+            color: #263248;
+            margin-bottom: 8px;
+        }
+
+        @media(max-width: 650px) {
+            .notification-content {
+                padding: 18px;
+            }
+
+            .notification-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .notification-actions {
+                width: 100%;
+            }
+
+            .notification-item {
+                flex-wrap: wrap;
+            }
+
+            .notification-buttons {
+                margin-left: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    {% if request.user.role == 'admin' %}
+
+        {% include 'dashboard/admin/sidebar.html' %}
+
+    {% else %}
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                SUPPLIER<span>HUB</span>
+                <small>MANAGEMENT SYSTEM</small>
+            </div>
+
+            <nav>
+
+                <div class="nav-label">MAIN MENU</div>
+
+                <a href="{% url 'user_dashboard' %}">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{% url 'supplier_list' %}">
+                    <span>📦</span> Suppliers
+                </a>
+
+                <div class="nav-label">SYSTEM</div>
+
+                <a href="{% url 'notification_list' %}" class="active">
+                    <span>◉</span> Notifications
+                </a>
+
+                <a href="{% url 'settings' %}">
+                    <span>⚙</span> Settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        ↪ Logout
+                    </button>
+                </form>
+
+            </div>
+
+        </aside>
+
+    {% endif %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+
+                <button class="mobile-menu" onclick="toggleSidebar()">
+                    ☰
+                </button>
+
+                <div>
+                    <h2>Notifications</h2>
+                    <p>Stay updated with your SupplierHub activities.</p>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+
+                    <small>
+                        {{ request.user.role|title }}
+                    </small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <div class="notification-content">
+
+            <div class="notification-heading">
+
+                <div>
+                    <h1>All Notifications</h1>
+                    <p>Manage your recent updates and alerts.</p>
+                </div>
+
+                <div class="notification-actions">
+
+                    <span class="unread-badge">
+                        {{ unread_count }} Unread
+                    </span>
+
+                    {% if unread_count > 0 %}
+
+                        <form method="POST" action="{% url 'mark_all_notifications_read' %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="mark-all-btn">
+                                Mark All as Read
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                    {% if notifications %}
+
+                        <form method="POST"
+                              action="{% url 'delete_all_notifications' %}"
+                              onsubmit="return confirm('Are you sure you want to delete ALL your notifications? This action cannot be undone.');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="delete-all-btn">
+                                🗑 Clear All
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="notification-panel">
+
+                {% for notification in notifications %}
+
+                    <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+
+                        <div class="notification-icon">
+
+                            {% if notification.notification_type == 'user_registered' %}
+                                👤
+
+                            {% elif notification.notification_type == 'supplier_added' %}
+                                📦
+
+                            {% elif notification.notification_type == 'supplier_updated' %}
+                                ✏️
+
+                            {% elif notification.notification_type == 'supplier_deleted' %}
+                                🗑️
+
+                            {% else %}
+                                🔔
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="notification-details">
+
+                            <h3>{{ notification.title }}</h3>
+
+                            <p>{{ notification.message }}</p>
+
+                            <span class="notification-date">
+                                {{ notification.created_at|date:"d M Y, h:i A" }}
+                            </span>
+
+                        </div>
+
+                        <div class="notification-buttons">
+
+                            {% if not notification.is_read %}
+
+                                <form method="POST"
+                                      action="{% url 'mark_notification_read' notification.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="read-btn">
+                                        Mark as Read
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="read-label">
+                                    ✓ Read
+                                </span>
+
+                            {% endif %}
+
+                            <form method="POST"
+                                  action="{% url 'delete_notification' notification.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this notification?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="delete-btn">
+                                    🗑 Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-notifications">
+
+                        <div class="empty-icon">🔔</div>
+
+                        <h3>No Notifications Yet</h3>
+
+                        <p>
+                            You're all caught up! New notifications will appear here.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    function toggleSidebar() {
+
+        const sidebar = document.getElementById('sidebar');
+
+        if (sidebar) {
+            sidebar.classList.toggle('open');
+        }
+
+    }
+
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

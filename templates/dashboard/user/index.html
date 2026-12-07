@@ -1,0 +1,332 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>User Dashboard | SupplierHub</title>
+	<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .dashboard-message {
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid currentColor;
+        }
+
+        .dashboard-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .dashboard-message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+
+</head>
+
+<body>
+    {% include 'includes/preloader.html' %}
+    {% include 'dashboard/admin/sidebar.html' %}
+
+<div class="dashboard-wrapper">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        SUPPLIER<span>HUB</span>
+        <small>MANAGEMENT SYSTEM</small>
+    </div>
+
+    <nav>
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="{% url 'user_dashboard' %}" class="active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="{% url 'supplier_list' %}">
+            <span>📦</span> Suppliers
+        </a>
+
+        <a href="{% url 'reports_analytics' %}">
+            <span>📊</span> My Reports
+        </a>
+
+        <div class="nav-label">SYSTEM</div>
+
+        <a href="{% url 'notification_list' %}">
+    <span>◉</span> Notifications
+
+    {% if unread_notifications_count > 0 %}
+        <span class="notification-badge">
+            {{ unread_notifications_count }}
+        </span>
+    {% endif %}
+</a>
+
+        <a href="{% url 'settings' %}">
+            <span>⚙</span> Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+
+
+    <!-- LOGOUT -->
+<div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+
+</div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+        <div style="display:flex; align-items:center; gap:15px;">
+            <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+            <div>
+                <h2>Dashboard</h2>
+                <p>Monitor your supplier management activities.</p>
+            </div>
+        </div>
+
+        <div class="admin-profile">
+            <div class="avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="profile-info">
+                <strong>
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </strong>
+                <small>Standard User</small>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <div class="user-dashboard-content">
+
+    <!-- DJANGO MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+
+            <div class="dashboard-message {{ message.tags }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+    {% endif %}
+
+    <!-- WELCOME BANNER -->
+
+        <!-- WELCOME BANNER -->
+        <section class="user-welcome-banner">
+
+            <div>
+                <span class="welcome-label">USER DASHBOARD</span>
+
+                <h1>
+                    Welcome back,
+                    {{ request.user.first_name|default:request.user.username }}!
+                </h1>
+
+                <p>
+                    Here's an overview of your supplier management activities.
+                    Manage your supplier records all in one place.
+                </p>
+
+                <a href="{% url 'supplier_list' %}" class="welcome-button">
+                    View Suppliers →
+                </a>
+            </div>
+
+            <div class="welcome-decoration">📦</div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="user-stats-grid">
+
+            <div class="user-stat-card">
+                <div class="user-stat-icon purple">📦</div>
+                <div>
+                    <p>Total Suppliers</p>
+                    <h2>{{ total_suppliers }}</h2>
+                    <small>All supplier records</small>
+                </div>
+            </div>
+
+            <div class="user-stat-card">
+                <div class="user-stat-icon green">✓</div>
+                <div>
+                    <p>Active Suppliers</p>
+                    <h2>{{ active_suppliers }}</h2>
+                    <small>Currently active</small>
+                </div>
+            </div>
+
+            <div class="user-stat-card">
+                <div class="user-stat-icon orange">◷</div>
+                <div>
+                    <p>Pending Suppliers</p>
+                    <h2>{{ pending_suppliers }}</h2>
+                    <small>Awaiting review</small>
+                </div>
+            </div>
+
+            <div class="user-stat-card">
+                <div class="user-stat-icon red">!</div>
+                <div>
+                    <p>Inactive Suppliers</p>
+                    <h2>{{ inactive_suppliers }}</h2>
+                    <small>Inactive records</small>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <section class="user-quick-actions">
+
+            <div class="user-section-heading">
+                <div>
+                    <h3>Quick Actions</h3>
+                    <p>Access important supplier management features.</p>
+                </div>
+            </div>
+
+            <div class="quick-action-grid">
+
+                <a href="{% url 'add_supplier' %}" class="quick-action-card">
+                    <div class="quick-action-icon purple">＋</div>
+                    <div>
+                        <strong>Add New Supplier</strong>
+                        <small>Register a new supplier.</small>
+                    </div>
+                    <span>→</span>
+                </a>
+
+                <a href="{% url 'supplier_list' %}" class="quick-action-card">
+                    <div class="quick-action-icon blue">▤</div>
+                    <div>
+                        <strong>View All Suppliers</strong>
+                        <small>Browse and manage records.</small>
+                    </div>
+                    <span>→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT SUPPLIERS -->
+        <section class="panel user-recent-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Recently Added Suppliers</h3>
+                    <p class="panel-subtitle">
+                        The latest suppliers registered on the platform.
+                    </p>
+                </div>
+
+                <a href="{% url 'supplier_list' %}" class="view-all-link">
+                    View All →
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="users-table">
+
+                    <thead>
+                        <tr>
+                            <th>COMPANY NAME</th>
+                            <th>CONTACT PERSON</th>
+                            <th>CATEGORY</th>
+                            <th>STATUS</th>
+                            <th>DATE ADDED</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for supplier in recent_suppliers %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ supplier.company_name }}</strong>
+                            </td>
+
+                            <td>{{ supplier.contact_person }}</td>
+
+                            <td>{{ supplier.get_category_display }}</td>
+
+                            <td>
+                                <span class="status {{ supplier.status }}">
+                                    {{ supplier.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>{{ supplier.created_at|date:"d M Y" }}</td>
+
+                            <td>
+                                <a href="{% url 'supplier_detail' supplier.id %}" class="view-btn">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div style="font-size:35px;">📦</div>
+                                <h3>No suppliers yet</h3>
+                                <p>Start by adding your first supplier.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+</div>
+
+<script>     function toggleSidebar() {         document.getElementById('sidebar').classList.toggle('open');     }</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body> </html>

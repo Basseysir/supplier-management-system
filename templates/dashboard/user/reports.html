@@ -1,0 +1,521 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Reports | SupplierHub</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .reports-content {
+            padding: 30px 0;
+        }
+
+        .reports-heading {
+            margin-bottom: 25px;
+        }
+
+        .reports-heading h1 {
+            color: #172033;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .reports-heading p {
+            color: #7b8190;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.04);
+        }
+
+        .stat-card small {
+            color: #7b8190;
+            font-size: 13px;
+        }
+
+        .stat-card h2 {
+            margin-top: 12px;
+            font-size: 28px;
+            color: #172033;
+        }
+
+        .reports-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.04);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            color: #172033;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .filter-field input {
+            padding: 11px;
+            border: 1px solid #e2e5ec;
+            border-radius: 7px;
+        }
+
+        .filter-btn {
+            background: #312e81;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .export-btn {
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pdf-btn {
+            background: #dc2626;
+        }
+
+        .excel-btn {
+            background: #15803d;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        th {
+            color: #667085;
+            background: #f8f9fc;
+        }
+
+        td {
+            color: #344054;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #7b8190;
+        }
+
+        .message {
+            padding: 13px 16px;
+            background: #ecfdf5;
+            color: #047857;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width:1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:650px) {
+            .stats-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reports-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            SUPPLIER<span>HUB</span>
+            <small>MANAGEMENT SYSTEM</small>
+        </div>
+
+        <nav>
+
+            <div class="nav-label">MAIN MENU</div>
+
+            <a href="{% url 'user_dashboard' %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'supplier_list' %}">
+                <span>📦</span> Suppliers
+            </a>
+
+            <a href="{% url 'reports_analytics' %}" class="active">
+                <span>▤</span> My Reports
+            </a>
+
+            <div class="nav-label">SYSTEM</div>
+
+            <a href="{% url 'notification_list' %}">
+                <span>◉</span> Notifications
+            </a>
+
+            <a href="{% url 'settings' %}">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div style="display:flex;align-items:center;gap:15px;">
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div>
+                    <h2>My Reports</h2>
+                    <p>View and download your supplier reports.</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Regular User</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <div class="reports-content">
+
+            <div class="reports-heading">
+                <h1>My Supplier Reports</h1>
+                <p>These statistics and records belong exclusively to your account.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+
+            <!-- DATE FILTER -->
+
+            <section class="reports-card">
+
+                <h3 class="card-title">Filter My Reports</h3>
+
+                <form method="GET" class="filter-form">
+
+                    <div class="filter-field">
+                        <label>Start Date</label>
+                        <input
+                            type="date"
+                            name="start_date"
+                            value="{{ start_date }}"
+                        >
+                    </div>
+
+                    <div class="filter-field">
+                        <label>End Date</label>
+                        <input
+                            type="date"
+                            name="end_date"
+                            value="{{ end_date }}"
+                        >
+                    </div>
+
+                    <button type="submit" class="filter-btn">
+                        Apply Filter
+                    </button>
+
+                </form>
+
+                <div class="export-actions">
+
+                    <a href="{% url 'export_suppliers_pdf' %}?start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" class="export-btn pdf-btn">
+                        Download PDF
+                    </a>
+
+                    <a href="{% url 'export_suppliers_excel' %}?start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}" class="export-btn excel-btn">
+                        Download Excel
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <small>My Total Suppliers</small>
+                    <h2>{{ total_suppliers }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Active Suppliers</small>
+                    <h2>{{ active_suppliers }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Pending Suppliers</small>
+                    <h2>{{ pending_suppliers }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Inactive Suppliers</small>
+                    <h2>{{ inactive_suppliers }}</h2>
+                </div>
+
+            </div>
+
+
+            <!-- CHARTS -->
+
+            <div class="charts-grid">
+
+                <section class="reports-card">
+
+                    <h3 class="card-title">Supplier Status Overview</h3>
+
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+
+                </section>
+
+                <section class="reports-card">
+
+                    <h3 class="card-title">Supplier Categories</h3>
+
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- RECENT SUPPLIERS -->
+
+            <section class="reports-card">
+
+                <h3 class="card-title">My Recent Suppliers</h3>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Contact Person</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Date Added</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for supplier in recent_suppliers %}
+
+                                <tr>
+                                    <td>{{ supplier.company_name }}</td>
+                                    <td>{{ supplier.contact_person }}</td>
+                                    <td>{{ supplier.get_category_display }}</td>
+                                    <td>{{ supplier.get_status_display }}</td>
+                                    <td>{{ supplier.created_at|date:"M d, Y" }}</td>
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        You have not added any suppliers yet.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+
+// STATUS CHART
+
+new Chart(document.getElementById('statusChart'), {
+
+    type: 'doughnut',
+
+    data: {
+        labels: ['Active', 'Pending', 'Inactive'],
+
+        datasets: [{
+            data: {{ status_values|safe }},
+            backgroundColor: [
+                '#16a34a',
+                '#f59e0b',
+                '#ef4444'
+            ]
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+
+});
+
+
+// CATEGORY CHART
+
+new Chart(document.getElementById('categoryChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: {{ category_labels|safe }},
+
+        datasets: [{
+            label: 'My Suppliers',
+            data: {{ category_values|safe }},
+            backgroundColor: '#635bff'
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+
+});
+
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

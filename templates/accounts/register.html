@@ -1,0 +1,215 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | SupplierHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+</head>
+
+<body>
+
+    {% include 'includes/preloader.html' %}
+
+<div class="auth-container">
+
+    <!-- BRANDING PANEL -->
+    <section class="auth-brand-panel">
+
+        <div class="brand-content">
+
+            <div class="brand-logo">
+
+                <div class="logo-icon">S</div>
+
+                <div class="logo-text">
+                    <h2>SUPPLIER<span>HUB</span></h2>
+                    <small>MANAGEMENT SYSTEM</small>
+                </div>
+
+            </div>
+
+
+            <div class="brand-message">
+
+                <span class="brand-tag">JOIN SUPPLIERHUB</span>
+
+                <h1>
+                    Build Better
+                    Supplier
+                    <span>Relationships.</span>
+                </h1>
+
+                <p>
+                    Create your account and experience a smarter
+                    way to organize, monitor and manage your
+                    supplier information.
+                </p>
+
+            </div>
+
+
+            <div class="brand-footer">
+                <span>●</span> Secure Supplier Management Platform
+            </div>
+
+        </div>
+
+        <div class="brand-decoration decoration-one"></div>
+        <div class="brand-decoration decoration-two"></div>
+
+    </section>
+
+
+    <!-- REGISTRATION PANEL -->
+    <section class="auth-form-panel">
+
+        <div class="auth-card register-card">
+
+            <!-- MOBILE BRAND -->
+            <div class="mobile-brand">
+
+                <div class="logo-icon">S</div>
+
+                <div class="logo-text">
+                    <h2>SUPPLIER<span>HUB</span></h2>
+                    <small>MANAGEMENT SYSTEM</small>
+                </div>
+
+            </div>
+
+
+            <!-- HEADER -->
+            <div class="auth-header">
+
+                <span class="auth-label">GET STARTED</span>
+
+                <h2>Create your account</h2>
+
+                <p>
+                    Fill in your details below to join SupplierHub.
+                </p>
+
+            </div>
+
+
+            <!-- MESSAGES -->
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="auth-alert">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- NON-FIELD ERRORS -->
+            {% if form.non_field_errors %}
+
+                <div class="auth-error">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- REGISTRATION FORM -->
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        <div class="register-field-control">
+
+                            {{ field }}
+
+                        </div>
+
+                        {% if field.help_text %}
+
+                            <small class="field-help">
+                                {{ field.help_text|safe }}
+                            </small>
+
+                        {% endif %}
+
+                        {% for error in field.errors %}
+
+                            <small class="field-error">
+                                {{ error }}
+                            </small>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+
+                <!-- SUBMIT BUTTON -->
+                <button type="submit" class="auth-btn">
+
+                    <span>Create Account</span>
+                    <span class="button-arrow">→</span>
+
+                </button>
+
+            </form>
+
+
+            <!-- FOOTER -->
+            <div class="auth-divider">
+                <span>SUPPLIERHUB</span>
+            </div>
+
+
+            <div class="auth-footer">
+
+                <p>
+                    Already have an account?
+
+                    <a href="{% url 'login' %}">
+                        Sign In
+                    </a>
+                </p>
+
+            </div>
+
+
+            <div class="security-note">
+                Your account information is protected.
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

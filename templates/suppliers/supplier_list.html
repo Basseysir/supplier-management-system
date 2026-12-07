@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers | SupplierHub</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        SUPPLIER<span>HUB</span>
+        <small>MANAGEMENT SYSTEM</small>
+    </div>
+
+    <nav>
+        <div class="nav-label">MAIN MENU</div>
+
+        {% if request.user.role == 'admin' %}
+
+            <a href="{% url 'admin_dashboard' %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'manage_users' %}">
+                <span>♙</span> Manage Users
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'user_dashboard' %}">
+                <span>▦</span> Dashboard
+            </a>
+
+        {% endif %}
+
+        <a href="{% url 'supplier_list' %}" class="active">
+            <span>📦</span> Suppliers
+        </a>
+
+        {% if request.user.role == 'admin' %}
+            <a href="{% url 'reports_analytics' %}">
+                <span>▤</span> Reports & Analytics
+            </a>
+        {% endif %}
+
+        <div class="nav-label">SYSTEM</div>
+
+        <a href="{% url 'notification_list' %}">
+            <span>◉</span> Notifications
+        </a>
+
+        <a href="#">
+            <span>⚙</span> Settings
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                ↪ Logout
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div>
+                    <h2>Supplier Management</h2>
+                    <p>Manage and monitor your supplier records.</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                    <small>{{ request.user.role|title }}</small>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="supplier-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>All Suppliers</h1>
+                    <p>Manage, organize and keep track of your suppliers.</p>
+                </div>
+
+                <a href="{% url 'add_supplier' %}" class="primary-btn">
+                    + Add Supplier
+                </a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- SEARCH AND FILTER -->
+            <section class="panel supplier-panel">
+
+                <form method="GET" class="toolbar">
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search suppliers..."
+                        value="{{ search_query }}"
+                    >
+
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    </select>
+
+                    <button type="submit">Search</button>
+                </form>
+
+                <!-- SUPPLIER TABLE -->
+                <div class="table-wrapper">
+                    <table class="supplier-table">
+
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Contact Person</th>
+                                <th>Email</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for supplier in suppliers %}
+                            <tr>
+                                <td><strong>{{ supplier.company_name }}</strong></td>
+                                <td>{{ supplier.contact_person }}</td>
+                                <td>{{ supplier.email }}</td>
+                                <td>{{ supplier.get_category_display }}</td>
+
+                                <td>
+                                    <span class="status {{ supplier.status }}">
+                                        {{ supplier.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="actions">
+                                        <a href="{% url 'supplier_detail' supplier.id %}" class="view-btn">View</a>
+                                        <a href="{% url 'edit_supplier' supplier.id %}" class="edit-btn">Edit</a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <h3>No suppliers found</h3>
+                                    <p>Add your first supplier to get started.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+    }
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

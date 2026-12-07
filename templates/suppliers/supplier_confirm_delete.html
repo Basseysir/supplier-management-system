@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Supplier | SupplierHub</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    {% include 'includes/preloader.html' %}
+
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <!-- SIDEBAR -->
+{% if request.user.role == 'admin' %}
+    {% include 'dashboard/admin/sidebar.html' %}
+{% else %}
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            SUPPLIER<span>HUB</span>
+            <small>MANAGEMENT SYSTEM</small>
+        </div>
+
+        <nav>
+            <div class="nav-label">MAIN MENU</div>
+
+            <a href="{% url 'user_dashboard' %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'supplier_list' %}" class="active">
+                <span>📦</span> Suppliers
+            </a>
+
+            <div class="nav-label">SYSTEM</div>
+
+            <a href="#"><span>◉</span> Notifications</a>
+            <a href="#"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+
+    </aside>
+{% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div>
+                    <h2>Delete Supplier</h2>
+                    <p>Confirm supplier removal.</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                    <small>{{ request.user.role|title }}</small>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="supplier-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Delete Supplier</h1>
+                    <p>Review this action before proceeding.</p>
+                </div>
+            </div>
+
+            <div class="delete-page-container">
+
+                <section class="panel delete-confirm-card">
+
+                    <div class="delete-warning-icon">!</div>
+
+                    <h2>Are you sure?</h2>
+
+                    <p class="delete-message">
+                        You are about to delete
+                        <strong>{{ supplier.company_name }}</strong>
+                        from your supplier records.
+                    </p>
+
+                    <div class="delete-notice">
+                        This action cannot be undone. All information associated
+                        with this supplier will be permanently removed.
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="delete-actions">
+
+                            <button type="submit" class="delete-confirm-btn">
+                                Yes, Delete Supplier
+                            </button>
+
+                            <a href="{% url 'supplier_detail' supplier.id %}" class="delete-cancel-btn">
+                                Cancel
+                            </a>
+
+                        </div>
+                    </form>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+    }
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% load static %}
+
+<aside class="sidebar" id="sidebar">
+
+    <!-- LOGO -->
+    <div class="logo">
+        SUPPLIER<span>HUB</span>
+        <small>MANAGEMENT SYSTEM</small>
+    </div>
+
+    <nav>
+
+        <!-- MAIN MENU -->
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="{% url 'admin_dashboard' %}"
+            class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="{% url 'manage_users' %}"
+            class="{% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}">
+            <span>♙</span> Manage Users
+        </a>
+
+        <a href="{% url 'supplier_list' %}"
+            class="{% if request.resolver_match.url_name == 'supplier_list' or request.resolver_match.url_name == 'supplier_detail' or request.resolver_match.url_name == 'add_supplier' or request.resolver_match.url_name == 'edit_supplier' %}active{% endif %}">
+            <span>📦</span> Suppliers
+        </a>
+
+        <a href="{% url 'reports_analytics' %}"
+            class="{% if request.resolver_match.url_name == 'reports_analytics' %}active{% endif %}">
+            <span>▤</span> Reports & Analytics
+        </a>
+
+
+        <!-- SYSTEM -->
+        <div class="nav-label">SYSTEM</div>
+
+        <a href="{% url 'notification_list' %}">
+            <span>◉</span> Notifications
+
+    {% if unread_notifications_count > 0 %}
+        <span class="notification-badge">
+            {{ unread_notifications_count }}
+        </span>
+    {% endif %}
+</a>
+
+        <a href="{% url 'settings' %}"
+            class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+            <span>⚙</span> Settings
+        </a>
+
+        <!-- ACCOUNT -->
+    <div class="nav-label">ACCOUNT</div>
+
+<div class="sidebar-bottom">
+
+    
+    <!-- LOGOUT -->
+    <a href="{% url 'logout' %}" class="logout-link">
+        <span>↪</span> Logout
+    </a>
+
+</div>
+</aside>

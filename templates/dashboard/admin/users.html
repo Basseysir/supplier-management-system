@@ -1,0 +1,456 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Users | SupplierHub</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+
+    {% include 'dashboard/admin/sidebar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+
+                <button class="mobile-menu" onclick="toggleSidebar()">
+                    ☰
+                </button>
+
+                <div>
+
+                    <h2>User Management</h2>
+
+                    <p>Manage registered accounts on your platform.</p>
+
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+
+                    <small>Administrator</small>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE INTRO -->
+
+        <section class="page-intro">
+
+            <div>
+
+                <h1>Manage Users 👥</h1>
+
+                <p>
+                    View, monitor and manage all registered user accounts.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MESSAGES -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="alert-message {{ message.tags }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <p>Total Users</p>
+
+                    <div class="stat-icon purple">♙</div>
+
+                </div>
+
+                <h3>{{ total_users }}</h3>
+
+                <p>All registered accounts</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <p>Active Users</p>
+
+                    <div class="stat-icon green">✓</div>
+
+                </div>
+
+                <h3>{{ active_users }}</h3>
+
+                <p>Currently active accounts</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <p>Inactive Users</p>
+
+                    <div class="stat-icon orange">!</div>
+
+                </div>
+
+                <h3>{{ inactive_users }}</h3>
+
+                <p>Deactivated accounts</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- USER TABLE -->
+
+        <section class="panel users-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>Registered Users</h3>
+
+                    <p class="panel-subtitle">
+                        Manage all accounts registered on the platform.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH -->
+
+            <div class="user-toolbar">
+
+                <form method="GET" class="search-form">
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search name, username or email..."
+                        value="{{ search_query }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="status"
+                        value="{{ status_filter }}"
+                    >
+
+                    <button type="submit">
+                        Search
+                    </button>
+
+                </form>
+
+
+                <!-- FILTERS -->
+
+                <div class="filter-buttons">
+
+                    <a href="?status=all"
+                    class="{% if status_filter == 'all' %}selected{% endif %}">
+                        All
+                    </a>
+
+                    <a href="?status=active"
+                    class="{% if status_filter == 'active' %}selected{% endif %}">
+                        Active
+                    </a>
+
+                    <a href="?status=inactive"
+                    class="{% if status_filter == 'inactive' %}selected{% endif %}">
+                        Inactive
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- TABLE -->
+
+            <div class="table-wrapper">
+
+                <table class="users-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>USER</th>
+
+                            <th>EMAIL ADDRESS</th>
+
+                            <th>PHONE</th>
+
+                            <th>DATE JOINED</th>
+
+                            <th>STATUS</th>
+
+                            <th>ACTIONS</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="user-identity">
+
+                                    <div class="user-avatar">
+
+                                        {{ user.username|first|upper }}
+
+                                    </div>
+
+                                    <div>
+
+                                        <strong>
+                                            {{ user.get_full_name|default:user.username }}
+                                        </strong>
+
+                                        <small>
+                                            @{{ user.username }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <td>{{ user.email }}</td>
+
+
+                            <td>
+                                {{ user.phone_number|default:"Not provided" }}
+                            </td>
+
+
+                            <td>
+                                {{ user.date_joined|date:"d M Y" }}
+                            </td>
+
+
+                            <td>
+
+                                {% if user.is_active %}
+
+                                    <span class="status active">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status inactive">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'toggle_user_status' user.id %}"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        {% if user.is_active %}
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn deactivate"
+                                            >
+                                                Deactivate
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn activate"
+                                            >
+                                                Activate
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'delete_user' user.id %}"
+                                        onsubmit="return confirm('Are you sure you want to permanently delete this account? This action cannot be undone.');"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="action-btn delete"
+                                        >
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" class="empty-state">
+
+                                <div style="font-size:35px;">👥</div>
+
+                                <h3>No users found</h3>
+
+                                <p>Try changing your search or filter.</p>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- PAGINATION -->
+
+            <div class="pagination">
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                <div>
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&status={{ status_filter }}">
+                            Previous
+                        </a>
+
+                    {% endif %}
+
+
+                    {% if page_obj.has_next %}
+
+                        <a href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&status={{ status_filter }}">
+                            Next
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    function toggleSidebar() {
+
+        document.getElementById('sidebar').classList.toggle('open');
+
+    }
+
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+
+</html>

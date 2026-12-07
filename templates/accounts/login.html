@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | SupplierHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    
+<body>
+{% include 'includes/preloader.html' %}
+<div class="auth-container">
+
+    <!-- BRANDING PANEL -->
+    <section class="auth-brand-panel">
+
+        <div class="brand-content">
+
+            <div class="brand-logo">
+                <div class="logo-icon">S</div>
+
+                <div class="logo-text">
+                    <h2>SUPPLIER<span>HUB</span></h2>
+                    <small>MANAGEMENT SYSTEM</small>
+                </div>
+            </div>
+
+            <div class="brand-message">
+
+                <span class="brand-tag">SMARTER SUPPLIER MANAGEMENT</span>
+
+                <h1>
+                    Manage Your
+                    Suppliers With
+                    <span>Confidence.</span>
+                </h1>
+
+                <p>
+                    A smarter way to organize supplier information,
+                    monitor records and manage your business relationships
+                    from one central platform.
+                </p>
+
+            </div>
+
+            <div class="brand-footer">
+                <span>●</span> Secure Supplier Management Platform
+            </div>
+
+        </div>
+
+        <div class="brand-decoration decoration-one"></div>
+        <div class="brand-decoration decoration-two"></div>
+
+    </section>
+
+
+    <!-- LOGIN PANEL -->
+    <section class="auth-form-panel">
+
+        <div class="auth-card">
+
+            <div class="mobile-brand">
+
+                <div class="logo-icon">S</div>
+
+                <div class="logo-text">
+                    <h2>SUPPLIER<span>HUB</span></h2>
+                    <small>MANAGEMENT SYSTEM</small>
+                </div>
+
+            </div>
+
+            <div class="auth-header">
+
+                <span class="auth-label">WELCOME BACK</span>
+
+                <h2>Sign in to your account</h2>
+
+                <p>
+                    Enter your credentials to access your dashboard.
+                </p>
+
+            </div>
+
+
+            <!-- MESSAGES -->
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="auth-alert">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="auth-error">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <!-- USERNAME -->
+                <div class="form-group">
+
+                    <label for="username">Username</label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div class="form-group">
+
+                    <div class="password-heading">
+
+                        <label for="password">Password</label>
+
+                    </div>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">▣</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword()"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REMEMBER ME -->
+                <div class="remember-row">
+
+                    <label>
+                        <input type="checkbox" name="remember_me">
+                        <span>Remember me</span>
+                    </label>
+
+                </div>
+
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit" class="auth-btn">
+
+                    <span>Sign In</span>
+                    <span class="button-arrow">→</span>
+
+                </button>
+
+            </form>
+
+
+            <div class="auth-divider">
+                <span>SUPPLIERHUB</span>
+            </div>
+
+
+            <div class="auth-footer">
+
+                <p>
+                    Don't have an account?
+
+                    <a href="{% url 'register' %}">
+                        Create Account
+                    </a>
+                </p>
+
+            </div>
+
+
+            <div class="security-note">
+                Your account is protected by secure authentication.
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+
+    const button = document.querySelector(".toggle-password");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+        button.textContent = "Hide";
+
+    } else {
+
+        password.type = "password";
+        button.textContent = "Show";
+
+    }
+
+}
+
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

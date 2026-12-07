@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ supplier.company_name }} | SupplierHub</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <!-- SIDEBAR -->
+{% if request.user.role == 'admin' %}
+    {% include 'dashboard/admin/sidebar.html' %}
+{% else %}
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            SUPPLIER<span>HUB</span>
+            <small>MANAGEMENT SYSTEM</small>
+        </div>
+
+        <nav>
+            <div class="nav-label">MAIN MENU</div>
+
+            <a href="{% url 'user_dashboard' %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'supplier_list' %}" class="active">
+                <span>📦</span> Suppliers
+            </a>
+
+            <div class="nav-label">SYSTEM</div>
+
+            <a href="#"><span>◉</span> Notifications</a>
+            <a href="#"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+
+    </aside>
+{% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div>
+                    <h2>Supplier Details</h2>
+                    <p>View supplier information and contact details.</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                    <small>{{ request.user.role|title }}</small>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="supplier-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>{{ supplier.company_name }}</h1>
+                    <p>Supplier profile and business information.</p>
+                </div>
+
+                <div class="detail-actions">
+                    <a href="{% url 'edit_supplier' supplier.id %}" class="detail-edit">
+                        Edit Supplier
+                    </a>
+
+                    <a href="{% url 'delete_supplier' supplier.id %}" class="detail-delete">
+                        Delete Supplier
+                    </a>
+                </div>
+            </div>
+
+            <!-- SUPPLIER INFORMATION -->
+            <section class="panel supplier-detail-panel">
+
+                <div class="detail-heading">
+                    <div class="company-icon">📦</div>
+
+                    <div>
+                        <h2>{{ supplier.company_name }}</h2>
+                        <p>{{ supplier.get_category_display }}</p>
+                    </div>
+
+                    <span class="status {{ supplier.status }}">
+                        {{ supplier.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <h3 class="detail-section-title">Contact Information</h3>
+
+                <div class="supplier-detail-grid">
+
+                    <div class="detail-item">
+                        <small>Contact Person</small>
+                        <strong>{{ supplier.contact_person }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <small>Email Address</small>
+                        <strong>{{ supplier.email }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <small>Phone Number</small>
+                        <strong>{{ supplier.phone_number }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <small>Supplier Category</small>
+                        <strong>{{ supplier.get_category_display }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <small>Registration Date</small>
+                        <strong>{{ supplier.created_at|date:"d M Y" }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <small>Last Updated</small>
+                        <strong>{{ supplier.updated_at|date:"d M Y" }}</strong>
+                    </div>
+
+                    <div class="detail-item full-width">
+                        <small>Business Address</small>
+                        <strong>{{ supplier.address }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <h3 class="detail-section-title">Business Description</h3>
+
+                <div class="supplier-description">
+                    {{ supplier.description|default:"No description provided."|linebreaksbr }}
+                </div>
+
+                <div class="detail-footer">
+                    <a href="{% url 'supplier_list' %}" class="detail-back">
+                        ← Back to Suppliers
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+    }
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | SupplierHub</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <!-- SIDEBAR -->
+{% if request.user.role == 'admin' %}
+    {% include 'dashboard/admin/sidebar.html' %}
+{% else %}
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            SUPPLIER<span>HUB</span>
+            <small>MANAGEMENT SYSTEM</small>
+        </div>
+
+        <nav>
+            <div class="nav-label">MAIN MENU</div>
+
+            <a href="{% url 'user_dashboard' %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'supplier_list' %}" class="active">
+                <span>📦</span> Suppliers
+            </a>
+
+            <div class="nav-label">SYSTEM</div>
+
+            <a href="#"><span>◉</span> Notifications</a>
+            <a href="#"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+
+    </aside>
+{% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div>
+                    <h2>{{ title }}</h2>
+                    <p>Manage your supplier information.</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                    <small>{{ request.user.role|title }}</small>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- FORM CONTENT -->
+        <div class="supplier-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>{{ title }}</h1>
+                    <p>Enter the supplier's information below.</p>
+                </div>
+
+                <a href="{% url 'supplier_list' %}" class="primary-btn">
+                    ← Back to Suppliers
+                </a>
+            </div>
+
+            <section class="panel supplier-form-panel">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="form-error">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="form-fields">
+
+                        {% for field in form %}
+
+                            <div class="form-group">
+
+                                {{ field.label_tag }}
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small class="help-text">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-btn">
+                            Save Supplier
+                        </button>
+
+                        <a href="{% url 'supplier_list' %}" class="cancel-btn">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+    }
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+</html>

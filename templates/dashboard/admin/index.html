@@ -1,0 +1,458 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Supplier Management System</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+</head>
+
+<body>
+{% include 'includes/preloader.html' %}
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+
+
+{% include 'dashboard/admin/sidebar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:15px;">
+
+                <button class="mobile-menu" onclick="toggleSidebar()">
+                    ☰
+                </button>
+
+                <div>
+
+                    <h2>Dashboard Overview</h2>
+
+                    <p>Welcome back! Here's what's happening today.</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-profile">
+
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+
+                    <small>Administrator</small>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}! 👋</h1>
+
+            <p>
+                Manage your Supplier Management System from one place.
+                Monitor users, accounts and platform activities.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <h3 class="section-title">Platform Statistics</h3>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <p>Total Users</p>
+
+                    <div class="stat-icon purple">♙</div>
+
+                </div>
+
+                <h3>{{ total_users }}</h3>
+
+                <p>Registered platform users</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <p>Active Users</p>
+
+                    <div class="stat-icon green">✓</div>
+
+                </div>
+
+                <h3>{{ active_users }}</h3>
+
+                <p>Currently active accounts</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <p>Inactive Users</p>
+
+                    <div class="stat-icon orange">!</div>
+
+                </div>
+
+                <h3>{{ inactive_users }}</h3>
+
+                <p>Deactivated accounts</p>
+
+            </div>
+                <div class="stat-card">
+    <div class="stat-icon blue">📦</div>
+    <div>
+        <h3>{{ total_suppliers }}</h3>
+        <p>Total Suppliers</p>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-icon green">✓</div>
+    <div>
+        <h3>{{ active_suppliers }}</h3>
+        <p>Active Suppliers</p>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-icon orange">⏳</div>
+    <div>
+        <h3>{{ pending_suppliers }}</h3>
+        <p>Pending Suppliers</p>
+    </div>
+</div>
+
+    <div class="stat-card">
+    <div class="stat-icon">⚠️</div>
+    <div>
+        <h3>{{ inactive_suppliers }}</h3>
+        <p>Inactive Suppliers</p>
+    </div>
+</div>
+
+        </section>
+
+<!-- DASHBOARD ANALYTICS -->
+
+<h3 class="section-title">Platform Analytics</h3>
+
+<section class="chart-grid">
+
+    <!-- SUPPLIER GROWTH -->
+    <div class="dashboard-section chart-card">
+        <div class="section-header">
+            <h3>Supplier Growth</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="supplierGrowthChart"></canvas>
+        </div>
+    </div>
+
+    <!-- SUPPLIER CATEGORIES -->
+    <div class="dashboard-section chart-card">
+        <div class="section-header">
+            <h3>Supplier Categories</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- USER REGISTRATION -->
+    <div class="dashboard-section chart-card">
+        <div class="section-header">
+            <h3>User Registration Growth</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="userGrowthChart"></canvas>
+        </div>
+    </div>
+
+</section>
+
+<!-- CHART DATA FROM DJANGO -->
+
+{{ supplier_growth_labels|json_script:"supplier-growth-labels" }}
+{{ supplier_growth_values|json_script:"supplier-growth-values" }}
+
+{{ category_labels|json_script:"category-labels" }}
+{{ category_values|json_script:"category-values" }}
+
+{{ user_growth_labels|json_script:"user-growth-labels" }}
+{{ user_growth_values|json_script:"user-growth-values" }}
+
+<!-- QUICK ACTIONS -->
+
+<h3 class="section-title">Quick Actions</h3>
+
+<section class="quick-actions">
+
+    <a href="{% url 'manage_users' %}" class="quick-action-card">
+        <span>👥</span>
+        <div>
+            <h4>Manage Users</h4>
+            <p>View and manage platform accounts</p>
+        </div>
+    </a>
+
+    <a href="{% url 'supplier_list' %}" class="quick-action-card">
+        <span>📦</span>
+        <div>
+            <h4>Manage Suppliers</h4>
+            <p>View and manage supplier records</p>
+        </div>
+    </a>
+
+    <a href="{% url 'reports_analytics' %}" class="quick-action-card">
+        <span>📊</span>
+        <div>
+            <h4>View Reports</h4>
+            <p>Explore platform reports and analytics</p>
+        </div>
+    </a>
+
+</section>
+        <!-- RECENT USERS -->
+
+        <!-- RECENT USERS -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3>Recently Registered Users</h3>
+        <a href="{% url 'manage_users' %}">View All</a>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email Address</th>
+                    <th>Date Joined</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in recent_users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.date_joined|date:"d M Y" }}</td>
+                    <td>
+                        {% if user.is_active %}
+                            <span class="status-badge active">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="status-badge inactive">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No registered users yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+        <div class="dashboard-section">
+    <div class="section-header">
+        <h3>Recent Suppliers</h3>
+        <a href="{% url 'supplier_list' %}">View All</a>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Contact Person</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Date Added</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for supplier in recent_suppliers %}
+                <tr>
+                    <td>{{ supplier.company_name }}</td>
+                    <td>{{ supplier.contact_person }}</td>
+                    <td>{{ supplier.get_category_display }}</td>
+                    <td>
+                        <span class="status-badge {{ supplier.status }}">
+                            {{ supplier.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ supplier.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No suppliers have been added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+    </main>
+
+</div>
+
+
+<script>
+
+    function toggleSidebar() {
+
+        document.getElementById('sidebar').classList.toggle('open');
+
+    }
+
+</script>
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const supplierLabels = JSON.parse(
+        document.getElementById('supplier-growth-labels').textContent
+    );
+
+    const supplierValues = JSON.parse(
+        document.getElementById('supplier-growth-values').textContent
+    );
+
+    const categoryLabels = JSON.parse(
+        document.getElementById('category-labels').textContent
+    );
+
+    const categoryValues = JSON.parse(
+        document.getElementById('category-values').textContent
+    );
+
+    const userLabels = JSON.parse(
+        document.getElementById('user-growth-labels').textContent
+    );
+
+    const userValues = JSON.parse(
+        document.getElementById('user-growth-values').textContent
+    );
+
+    // SUPPLIER GROWTH CHART
+    new Chart(document.getElementById('supplierGrowthChart'), {
+        type: 'line',
+        data: {
+            labels: supplierLabels,
+            datasets: [{
+                label: 'Suppliers',
+                data: supplierValues,
+                borderColor: '#635bff',
+                backgroundColor: 'rgba(99, 91, 255, 0.12)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // CATEGORY DISTRIBUTION CHART
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                data: categoryValues,
+                backgroundColor: [
+                    '#635bff',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444',
+                    '#3b82f6',
+                    '#8b5cf6',
+                    '#ec4899',
+                    '#14b8a6',
+                    '#64748b'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // USER REGISTRATION CHART
+    new Chart(document.getElementById('userGrowthChart'), {
+        type: 'bar',
+        data: {
+            labels: userLabels,
+            datasets: [{
+                label: 'Registered Users',
+                data: userValues,
+                backgroundColor: '#10b981',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+});
+</script>
+<script src="{% static 'js/preloader.js' %}?v=2"></script>
+</body>
+
+</html>
